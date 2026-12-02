@@ -1,0 +1,722 @@
+:root {
+  --mahogany-deep: #3b0d08;
+  --mahogany-main: #5c130b;
+  --mahogany-soft: #85261b;
+  --gold-champagne: #b8986b;
+  --gold-light: #dcc7a1;
+  --cream-bg: #f6efe4;
+  --cream-panel: #fbf7f0;
+  --cream-soft: #f2e7d7;
+  --text-dark: #420f09;
+  --text-body: #593a32;
+  --text-muted: #7d6158;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--cream-bg);
+  color: var(--text-body);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* ================= KELOPAK BUNGA JATUH (FALLING PETALS) ================= */
+.petal-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.petal {
+  position: absolute;
+  top: -24px;
+  border-radius: 100% 0 100% 25%;
+  opacity: 0.78;
+  animation: petalFall linear infinite;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.85);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.82;
+  }
+  50% {
+    transform: translate3d(28px, 48vh, 0) rotate(180deg) scale(1);
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(-22px, 108vh, 0) rotate(360deg) scale(0.9);
+    opacity: 0;
+  }
+}
+
+/* ================= TRANSISI HURUF & KONTEN SAAT DI-SCROLL ================= */
+.reveal-text {
+  opacity: 0;
+  transform: translateY(28px);
+  letter-spacing: 0.6px;
+  transition:
+    opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform, letter-spacing;
+}
+
+.reveal-text.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  letter-spacing: normal;
+}
+
+/* Animasi masuk awal saat halaman pertama kali dibuka */
+.hero-cover .reveal-text {
+  animation: heroTextIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-cover .reveal-delay-1 { animation-delay: 0.15s; }
+.hero-cover .reveal-delay-2 { animation-delay: 0.3s; }
+.hero-cover .reveal-delay-3 { animation-delay: 0.45s; }
+
+@keyframes heroTextIn {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+    letter-spacing: 1px;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    letter-spacing: normal;
+  }
+}
+
+/* Gerak mengambang lembut untuk bingkai & tombol */
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes bgSlowZoom {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
+
+@keyframes musicPulse {
+  0% { box-shadow: 0 0 0 0 rgba(184, 152, 107, 0.65); }
+  70% { box-shadow: 0 0 0 12px rgba(184, 152, 107, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(184, 152, 107, 0); }
+}
+
+/* ================= PANEL KIRI: MOODBOARD BERGERAK HALUS ================= */
+.left-showcase {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: calc(100% - 450px);
+  height: 100vh;
+  background-color: #260805;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-right: 2px solid var(--gold-champagne);
+}
+
+.left-bg-motion {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, rgba(25, 6, 4, 0.08) 0%, rgba(25, 6, 4, 0.04) 50%, rgba(25, 6, 4, 0.14) 100%),
+    url("bg-moodboard.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: bgSlowZoom 18s ease-in-out infinite;
+  z-index: 0;
+}
+
+.left-center-frame {
+  position: relative;
+  z-index: 2;
+  width: 54%;
+  max-width: 500px;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(251, 247, 240, 0.28) 0%, rgba(246, 238, 226, 0.38) 100%);
+  border-left: 2px solid rgba(220, 199, 161, 0.85);
+  border-right: 2px solid rgba(220, 199, 161, 0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 24px;
+}
+
+.left-title-plate {
+  background: rgba(252, 248, 242, 0.84);
+  backdrop-filter: blur(2px);
+  border: 1.5px solid var(--gold-champagne);
+  border-radius: 22px;
+  padding: 24px 28px;
+  box-shadow: 0 12px 30px rgba(34, 8, 5, 0.16);
+  animation: gentleFloat 5.5s ease-in-out infinite;
+}
+
+.left-script {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2.5rem;
+  color: var(--mahogany-main);
+  margin-bottom: 2px;
+}
+
+.left-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.1rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--mahogany-deep);
+  line-height: 1.08;
+  text-transform: uppercase;
+}
+
+.left-date {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-top: 10px;
+}
+
+/* ================= PANEL KANAN (MOBILE / FEED) ================= */
+.right-invitation {
+  margin-left: auto;
+  width: 450px;
+  min-height: 100vh;
+  background-color: var(--cream-panel);
+  position: relative;
+  box-shadow: -10px 0 35px rgba(59, 13, 8, 0.18);
+}
+
+.hero-cover {
+  position: relative;
+  min-height: 100vh;
+  padding: 46px 22px 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #3a0d08;
+  background-image:
+    linear-gradient(180deg, rgba(251, 247, 240, 0.22) 0%, rgba(244, 232, 214, 0.30) 100%),
+    url("bg-moodboard.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+.hero-arch {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: linear-gradient(180deg, rgba(253, 250, 245, 0.89) 0%, rgba(248, 241, 230, 0.91) 100%);
+  backdrop-filter: blur(2px);
+  border: 2.5px solid var(--gold-champagne);
+  border-top-left-radius: 210px;
+  border-top-right-radius: 210px;
+  border-bottom-left-radius: 24px;
+  border-bottom-right-radius: 24px;
+  padding: 68px 22px 48px;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(42, 10, 6, 0.24);
+  animation: gentleFloat 6s ease-in-out infinite;
+}
+
+.hero-arch::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--gold-light);
+  border-top-left-radius: 202px;
+  border-top-right-radius: 202px;
+  border-bottom-left-radius: 18px;
+  border-bottom-right-radius: 18px;
+  pointer-events: none;
+}
+
+.script-heading {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2.2rem;
+  color: var(--mahogany-main);
+  line-height: 1.2;
+}
+
+.hero-names {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.55rem;
+  font-weight: 600;
+  color: var(--mahogany-main);
+  line-height: 1.08;
+  letter-spacing: 2px;
+  margin: 8px 0 16px;
+  text-transform: uppercase;
+}
+
+.guest-greeting {
+  margin: 14px 0 18px;
+  position: relative;
+  z-index: 4;
+}
+
+.guest-greeting-label {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.98rem;
+  color: var(--text-body);
+}
+
+.guest-greeting-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--mahogany-deep);
+  margin: 4px 0;
+}
+
+.guest-greeting-note {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.btn-mahogany {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #6d1910 0%, #4e0f08 100%);
+  color: #fdf8f2;
+  border: 1px solid var(--gold-champagne);
+  border-radius: 999px;
+  padding: 11px 26px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(78, 15, 8, 0.28);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.btn-mahogany:hover {
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-outline-mahogany {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--mahogany-main);
+  border: 1.5px solid var(--mahogany-main);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.2s ease;
+}
+
+.btn-outline-mahogany:hover {
+  background: var(--mahogany-main);
+  color: #fdf8f2;
+}
+
+.invitation-body {
+  display: none;
+}
+
+.invitation-body.opened {
+  display: block;
+  animation: fadeUp 0.8s ease forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.content-section {
+  position: relative;
+  padding: 44px 24px;
+  text-align: center;
+  border-top: 1px solid var(--gold-light);
+  background-color: #3a0d08;
+  background-image:
+    linear-gradient(180deg, rgba(251, 247, 240, 0.34) 0%, rgba(246, 237, 224, 0.44) 100%),
+    url("bg-moodboard.jpeg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  overflow: hidden;
+}
+
+.content-section.alt-bg {
+  background-image:
+    linear-gradient(180deg, rgba(242, 231, 215, 0.38) 0%, rgba(235, 220, 200, 0.48) 100%),
+    url("bg-moodboard.jpeg");
+}
+
+.section-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--mahogany-deep);
+  margin-bottom: 10px;
+  display: inline-block;
+  background: rgba(252, 248, 242, 0.86);
+  padding: 4px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(184, 152, 107, 0.5);
+}
+
+.section-sub {
+  font-size: 0.88rem;
+  color: var(--text-dark);
+  max-width: 360px;
+  margin: 0 auto 20px;
+  background: rgba(252, 248, 242, 0.86);
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(184, 152, 107, 0.45);
+}
+
+.quote-banner {
+  background: linear-gradient(160deg, rgba(84, 17, 9, 0.92) 0%, rgba(54, 9, 5, 0.94) 100%);
+  color: #fbf5ec;
+  border: 1.5px solid var(--gold-champagne);
+  border-radius: 20px;
+  padding: 28px 20px;
+  box-shadow: 0 12px 28px rgba(54, 9, 5, 0.24);
+}
+
+.quote-banner p {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.12rem;
+  font-style: italic;
+  line-height: 1.65;
+}
+
+.countdown-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 18px 0 20px;
+}
+
+.cd-box {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 14px;
+  padding: 12px 4px;
+  transition: transform 0.25s ease;
+}
+
+.cd-box:hover {
+  transform: translateY(-3px);
+}
+
+.cd-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--mahogany-main);
+  line-height: 1.1;
+}
+
+.cd-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.basmala {
+  font-size: 1.65rem;
+  color: var(--mahogany-main);
+  margin-bottom: 10px;
+  display: inline-block;
+  background: rgba(252, 248, 242, 0.88);
+  padding: 4px 16px;
+  border-radius: 14px;
+}
+
+.couple-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 22px;
+  padding: 24px 18px;
+  margin-top: 16px;
+  transition: transform 0.3s ease;
+}
+
+.couple-card:hover {
+  transform: translateY(-3px);
+}
+
+.monogram-arch {
+  width: 74px;
+  height: 88px;
+  margin: 0 auto 12px;
+  background: linear-gradient(180deg, #6b180f 0%, #440c06 100%);
+  color: #fdf8f2;
+  border: 2px solid var(--gold-champagne);
+  border-top-left-radius: 42px;
+  border-top-right-radius: 42px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.bride-groom-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--mahogany-deep);
+}
+
+.story-timeline {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.story-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--gold-light);
+  border-left: 4px solid var(--mahogany-main);
+  border-radius: 16px;
+  padding: 18px 16px;
+  box-shadow: 0 6px 18px rgba(59, 13, 8, 0.08);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.story-card:hover {
+  border-color: var(--gold-champagne);
+  box-shadow: 0 10px 24px rgba(59, 13, 8, 0.14);
+}
+
+.story-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--mahogany-main);
+  background: var(--cream-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.story-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--mahogany-deep);
+  margin-bottom: 4px;
+}
+
+.story-desc {
+  font-size: 0.87rem;
+  color: var(--text-body);
+}
+
+.event-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.event-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 18px;
+  padding: 18px 12px;
+}
+
+.event-card h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.3rem;
+  color: var(--mahogany-main);
+  margin-bottom: 6px;
+}
+
+.venue-box {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 18px;
+  padding: 20px 16px;
+}
+
+.map-embed {
+  width: 100%;
+  height: 210px;
+  border: 1px solid var(--gold-light);
+  border-radius: 14px;
+  margin: 14px 0;
+}
+
+.gift-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.bank-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 18px;
+  padding: 18px 16px;
+}
+
+.bank-tag {
+  font-size: 0.72rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.bank-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--mahogany-main);
+  margin: 2px 0;
+}
+
+.bank-number {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-dark);
+}
+
+.rsvp-box {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--gold-light);
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: left;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--mahogany-deep);
+  margin-bottom: 4px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--gold-light);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.88rem;
+  background: #fcfaf7;
+  color: var(--text-dark);
+}
+
+.wishes-feed {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.wish-item {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--gold-light);
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 0.85rem;
+}
+
+.closing-plate {
+  background: rgba(252, 248, 242, 0.88);
+  border: 1.5px solid var(--gold-champagne);
+  border-radius: 20px;
+  padding: 24px 18px;
+}
+
+.floating-music {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--mahogany-deep);
+  color: #fdf8f2;
+  border: 2px solid var(--gold-champagne);
+  font-size: 1.05rem;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(59, 13, 8, 0.35);
+}
+
+.floating-music.playing {
+  animation: musicPulse 2s infinite;
+}
+
+@media (max-width: 960px) {
+  .left-showcase {
+    display: none;
+  }
+  .right-invitation {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 400px) {
+  .event-grid {
+    grid-template-columns: 1fr;
+  }
+}
