@@ -1,4 +1,4 @@
-const WISHES_API_URL = 'https://script.google.com/macros/s/AKfycbyRqEAsO9R2RWLNLS0mWhrAULbkz-_YM9aHYJFyepKYIaVTMI7tmGfKesWDpFEgCQqn/exec';
+const WISHES_API_URL = 'https://script.google.com/macros/s/AKfycbyyZTlQvsUznIzUphsSFtQAuvTZiFx0nn0Q_14F__Dl7YDxyFtDAVc_ILxWkvg2OFXH/exec';
 
 // 1. Nama tamu dari parameter URL (?to=Nama+Tamu)
 const params = new URLSearchParams(window.location.search);
@@ -157,6 +157,7 @@ async function loadWishes() {
   if (!wishesFeed) return;
   try {
     const res = await fetch(WISHES_API_URL, { method: 'GET' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const wishes = Array.isArray(data.wishes) ? data.wishes : [];
 
