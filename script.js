@@ -1,10 +1,14 @@
+const WISHES_API_URL = 'https://script.google.com/macros/s/AKfycbyRqEAsO9R2RWLNLS0mWhrAULbkz-_YM9aHYJFyepKYIaVTMI7tmGfKesWDpFEgCQqn/exec';
+
 // 1. Nama tamu dari parameter URL (?to=Nama+Tamu)
 const params = new URLSearchParams(window.location.search);
 const guestParam = params.get('to');
 if (guestParam && guestParam.trim()) {
   const cleanName = guestParam.trim();
-  document.getElementById('guestName').textContent = cleanName;
-  document.getElementById('namaTamu').value = cleanName;
+  const guestNameEl = document.getElementById('guestName');
+  const namaTamuEl = document.getElementById('namaTamu');
+  if (guestNameEl) guestNameEl.textContent = cleanName;
+  if (namaTamuEl) namaTamuEl.value = cleanName;
 }
 
 // 2. Kelopak bunga mahogany & cream jatuh pelan
@@ -28,10 +32,10 @@ function createPetals(count = 18) {
 }
 createPetals(18);
 
-// 3. Transisi huruf saat di-scroll (bertahap per section & elemen)
+// 3. Transisi huruf saat di-scroll
 const revealElements = Array.from(document.querySelectorAll('.reveal-text'));
+const invitationBody = document.getElementById('invitationBody');
 
-// Beri jeda bertahap otomatis (stagger) untuk elemen di dalam section yang sama
 document.querySelectorAll('.content-section').forEach((section) => {
   const itemsInSection = section.querySelectorAll('.reveal-text');
   itemsInSection.forEach((el, idx) => {
@@ -44,8 +48,7 @@ function checkReveals() {
   const triggerTop = window.innerHeight * 0.05;
 
   revealElements.forEach((el) => {
-    // Abaikan elemen di luar hero yang masih berada di dalam main tersembunyi
-    if (el.closest('#invitationBody') && !invitationBody.classList.contains('opened')) {
+    if (el.closest('#invitationBody') && (!invitationBody || !invitationBody.classList.contains('opened'))) {
       return;
     }
 
@@ -55,7 +58,6 @@ function checkReveals() {
     if (isInViewport) {
       el.classList.add('is-visible');
     } else if (rect.top >= window.innerHeight) {
-      // Reset jika di-scroll kembali ke atas agar transisinya bisa terlihat lagi
       el.classList.remove('is-visible');
     }
   });
@@ -63,18 +65,16 @@ function checkReveals() {
 
 window.addEventListener('scroll', checkReveals, { passive: true });
 window.addEventListener('resize', checkReveals);
-window.addEventListener('load', () => {
-  setTimeout(checkReveals, 80);
-});
+window.addEventListener('load', () => setTimeout(checkReveals, 80));
 
 // 4. Buka undangan & kontrol musik
 const btnOpen = document.getElementById('btnOpen');
-const invitationBody = document.getElementById('invitationBody');
 const bgMusic = document.getElementById('bgMusic');
 const musicBtn = document.getElementById('musicBtn');
 let playing = false;
 
 function setMusic(state) {
+  if (!bgMusic || !musicBtn) return;
   if (state) {
     bgMusic.play().then(() => {
       playing = true;
@@ -89,17 +89,19 @@ function setMusic(state) {
   }
 }
 
-btnOpen.addEventListener('click', () => {
-  invitationBody.classList.add('opened');
-  setMusic(true);
-  invitationBody.scrollIntoView({ behavior: 'smooth' });
-  setTimeout(checkReveals, 180);
-  setTimeout(checkReveals, 550);
-});
+if (btnOpen && invitationBody) {
+  btnOpen.addEventListener('click', () => {
+    invitationBody.classList.add('opened');
+    setMusic(true);
+    invitationBody.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(checkReveals, 180);
+    setTimeout(checkReveals, 550);
+  });
+}
 
-musicBtn.addEventListener('click', () => {
-  setMusic(!playing);
-});
+if (musicBtn) {
+  musicBtn.addEventListener('click', () => setMusic(!playing));
+}
 
 // 5. Countdown menuju 26 Desember 2026 pukul 09.00 WIB
 const targetTime = new Date('2026-12-26T09:00:00+07:00').getTime();
@@ -119,12 +121,15 @@ renderCountdown();
 setInterval(renderCountdown, 1000);
 
 // 6. Link Google Calendar
-document.getElementById('btnCalendar').href =
-  'https://calendar.google.com/calendar/render?action=TEMPLATE' +
-  '&text=' + encodeURIComponent('The Wedding of Novi & Dadang') +
-  '&dates=20261226T020000Z/20261226T080000Z' +
-  '&details=' + encodeURIComponent('Akad Nikah & Resepsi Pernikahan Novi Oktoviani & Dadang Abdul Fatah') +
-  '&location=' + encodeURIComponent('Yayasan Al-Musthofa Al Islami, Majalaya, Kabupaten Bandung');
+const btnCalendar = document.getElementById('btnCalendar');
+if (btnCalendar) {
+  btnCalendar.href =
+    'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+    '&text=' + encodeURIComponent('The Wedding of Novi & Dadang') +
+    '&dates=20261226T020000Z/20261226T080000Z' +
+    '&details=' + encodeURIComponent('Akad Nikah & Resepsi Pernikahan Novi Oktoviani & Dadang Abdul Fatah') +
+    '&location=' + encodeURIComponent('Yayasan Al-Musthofa Al Islami, Majalaya, Kabupaten Bandung');
+}
 
 // 7. Salin nomor rekening / e-wallet
 function copyText(value, alertMsg) {
@@ -133,30 +138,78 @@ function copyText(value, alertMsg) {
     .catch(() => prompt('Salin nomor berikut:', value));
 }
 
-// 8. Form ucapan & RSVP
+// 8. Form ucapan & RSVP (Google Sheets via Apps Script)
 const rsvpForm = document.getElementById('rsvpForm');
 const wishesFeed = document.getElementById('wishesFeed');
 
-rsvpForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const nama = document.getElementById('namaTamu').value.trim();
-  const status = document.getElementById('statusHadir').value;
-  const pesan = document.getElementById('pesanUcapan').value.trim();
-  if (!nama || !pesan) return;
-
+function createWishCard(nama, status, pesan) {
   const card = document.createElement('div');
   card.className = 'wish-item is-visible';
   card.innerHTML = `
     <strong>${escapeHtml(nama)}</strong>
-    <span style="font-size:0.74rem; color:#5c130b; margin-left:6px;">(${escapeHtml(status)})</span>
+    <span style="font-size:0.74rem; color:#5c130b; margin-left:6px;">(${escapeHtml(status || 'Insya Allah Hadir')})</span>
     <p style="margin-top:4px;">${escapeHtml(pesan)}</p>
   `;
-  wishesFeed.prepend(card);
-  document.getElementById('pesanUcapan').value = '';
-});
+  return card;
+}
+
+async function loadWishes() {
+  if (!wishesFeed) return;
+  try {
+    const res = await fetch(WISHES_API_URL, { method: 'GET' });
+    const data = await res.json();
+    const wishes = Array.isArray(data.wishes) ? data.wishes : [];
+
+    wishesFeed.innerHTML = '';
+    wishes.forEach((item) => {
+      if (!item || !item.nama || !item.pesan) return;
+      wishesFeed.appendChild(createWishCard(item.nama, item.status, item.pesan));
+    });
+  } catch (err) {
+    console.error('Gagal memuat ucapan:', err);
+  }
+}
+
+if (rsvpForm && wishesFeed) {
+  loadWishes();
+
+  rsvpForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const namaInput = document.getElementById('namaTamu');
+    const statusInput = document.getElementById('statusHadir');
+    const pesanInput = document.getElementById('pesanUcapan');
+    const submitBtn = rsvpForm.querySelector('button[type="submit"]');
+
+    const nama = namaInput.value.trim();
+    const status = statusInput.value;
+    const pesan = pesanInput.value.trim();
+    if (!nama || !pesan) return;
+
+    if (submitBtn) submitBtn.disabled = true;
+
+    const payload = { nama, status, pesan };
+    wishesFeed.prepend(createWishCard(nama, status, pesan));
+    pesanInput.value = '';
+
+    try {
+      await fetch(WISHES_API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      setTimeout(loadWishes, 1500);
+    } catch (err) {
+      console.error('Gagal mengirim ucapan:', err);
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
 
 function escapeHtml(str) {
-  return str
+  return String(str ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
